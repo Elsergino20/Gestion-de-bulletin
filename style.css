@@ -527,3 +527,127 @@ input:focus, select:focus { transform: translateY(-1px); box-shadow: 0 0 0 3px r
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; transform: none !important; }
 }
+
+/* ================= Verre liquide (adapté à l'appareil) ================= */
+
+:root {
+  --verre: rgba(255, 255, 255, .42);
+  --verre-fort: rgba(255, 255, 255, .62);
+  --verre-bord: rgba(255, 255, 255, .6);
+  --verre-ombre: 0 8px 32px rgba(31, 38, 135, .16);
+  --verre-flou: 22px;
+  --rayon: 20px;
+}
+
+/* Réglages propres à chaque appareil */
+html.plat-ios {
+  --rayon: 22px; --verre-flou: 30px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+html.plat-mac {
+  --rayon: 14px; --verre-flou: 26px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+}
+html.plat-windows {
+  --rayon: 10px; --verre-flou: 18px;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+html.plat-android {
+  --rayon: 16px; --verre-flou: 20px;
+  font-family: Roboto, system-ui, sans-serif;
+}
+
+/* Fond coloré et lent : sans lui, le verre ne se voit pas */
+body { background: #dfe7f3; min-height: 100vh; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(40% 40% at 20% 25%, #8fd3ff 0%, transparent 70%),
+    radial-gradient(38% 38% at 80% 30%, #ffb3d9 0%, transparent 70%),
+    radial-gradient(45% 45% at 55% 85%, #b6f5c8 0%, transparent 70%),
+    linear-gradient(160deg, #c9d8f5, #e9dcf7);
+  animation: derive 22s ease-in-out infinite alternate;
+}
+@keyframes derive {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3%, 2%, 0) scale(1.06); }
+}
+
+/* Surfaces en verre */
+.topbar, .sidebar, .carte, .stat, .chip {
+  background: linear-gradient(135deg, var(--verre-fort), var(--verre));
+  -webkit-backdrop-filter: blur(var(--verre-flou)) saturate(180%);
+  backdrop-filter: blur(var(--verre-flou)) saturate(180%);
+  border: 1px solid var(--verre-bord);
+  box-shadow: var(--verre-ombre), inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .15);
+  border-radius: var(--rayon);
+}
+.topbar { border-radius: 0 0 var(--rayon) var(--rayon); }
+.sidebar { padding: 8px; }
+.stat b, .carte h2, .carte h3 { text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+
+/* Boutons en verre teinté */
+.bouton {
+  background: linear-gradient(180deg, rgba(70, 130, 230, .92), rgba(30, 58, 95, .92));
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: calc(var(--rayon) * .6);
+  box-shadow: 0 6px 18px rgba(30, 58, 95, .28), inset 0 1px 0 rgba(255, 255, 255, .5);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .15);
+}
+.bouton.secondaire {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .4));
+  color: #1c1e21;
+  border: 1px solid var(--verre-bord);
+  text-shadow: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.bouton.danger {
+  background: rgba(255, 255, 255, .5);
+  color: var(--rouge);
+  border: 1px solid rgba(228, 30, 63, .5);
+  text-shadow: none;
+}
+
+/* Champs de saisie en verre */
+input, select {
+  background: rgba(255, 255, 255, .55);
+  border: 1px solid var(--verre-bord);
+  border-radius: calc(var(--rayon) * .6);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .05);
+}
+#recherche { border-radius: 999px; background: rgba(255, 255, 255, .5); }
+
+/* Logo brillant */
+.logo {
+  background: linear-gradient(180deg, #5aa2ff, #1877f2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 10px rgba(24, 119, 242, .35);
+}
+
+/* Menu : éléments en verre au survol */
+.sidebar a { border-radius: calc(var(--rayon) * .7); }
+.sidebar a:hover { background: rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+.sidebar a.actif { background: rgba(255, 255, 255, .75); box-shadow: 0 4px 12px rgba(24, 119, 242, .2), inset 0 1px 0 #fff; }
+
+/* Un peu plus de transparence sur mobile, pour la barre du bas */
+@media (max-width: 760px) {
+  .sidebar {
+    border-radius: var(--rayon) var(--rayon) 0 0;
+    background: linear-gradient(180deg, var(--verre-fort), rgba(255, 255, 255, .5));
+  }
+}
+
+/* Réglages par appareil */
+html.plat-ios .carte, html.plat-ios .stat { border-radius: 22px; }
+html.plat-mac .sidebar { background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .25)); }
+html.plat-windows .carte, html.plat-windows .stat { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+html.plat-android .carte { border-radius: 16px; }
+
+/* Le papier des bulletins reste opaque, pour l'impression */
+.bulletin { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media print {
+  body::before { display: none; }
+  .topbar, .sidebar, .carte, .stat, .chip { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
+}

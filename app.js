@@ -10,6 +10,17 @@ const $ = (sel, racine = document) => racine.querySelector(sel);
 const vue = $('#vue');
 let filtre = '';
 let apercu = null; // import en attente de confirmation (non enregistré)
+
+// Détecte l'appareil pour adapter le style (iPhone, Mac, Windows, Android)
+function detecterPlateforme() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'plat-ios';
+  if (/Android/.test(ua)) return 'plat-android';
+  if (/Macintosh|Mac OS X/.test(ua)) return 'plat-mac';
+  if (/Windows/.test(ua)) return 'plat-windows';
+  return 'plat-autre';
+}
+document.documentElement.classList.add(detecterPlateforme());
 let matiereEnAttente = null; // matière en attente de la question « toutes les classes ? »
 
 /* ================= Données ================= */
