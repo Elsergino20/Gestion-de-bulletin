@@ -1,0 +1,453 @@
+:root {
+  --bleu: #1877f2;
+  --bleu-fonce: #1e3a5f;
+  --fond: #f0f2f5;
+  --carte: #ffffff;
+  --texte: #1c1e21;
+  --gris: #65676b;
+  --bordure: #dadde1;
+  --rouge: #e41e3f;
+  --vert: #31a24c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+/* ---------- Barre du haut ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--carte);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--bleu);
+  white-space: nowrap;
+}
+.logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: #fff;
+  font-weight: 800;
+}
+#recherche {
+  flex: 1;
+  max-width: 360px;
+  margin-left: auto;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 20px;
+  background: var(--fond);
+  font: inherit;
+}
+.statut {
+  min-width: 90px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--vert);
+}
+
+/* ---------- Mise en page ---------- */
+.layout {
+  display: flex;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+main { flex: 1; min-width: 0; }
+
+/* ---------- Menu latéral ---------- */
+.sidebar {
+  position: sticky;
+  top: 72px;
+  align-self: flex-start;
+  width: 230px;
+  flex-shrink: 0;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sidebar a:hover { background: #e4e6eb; }
+.sidebar a.actif { background: #e7f3ff; color: var(--bleu); }
+.sidebar a span { width: 28px; text-align: center; font-size: 20px; }
+
+/* ---------- Cartes et composants ---------- */
+.carte {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--carte);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+}
+.carte h2 { margin: 0 0 12px; font-size: 18px; }
+.gris { color: var(--gris); font-size: 14px; }
+.vide { color: var(--gris); text-align: center; padding: 20px; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--carte);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+  text-align: center;
+}
+.stat b { display: block; font-size: 24px; color: var(--bleu); }
+.stat small { color: var(--gris); }
+
+.classement { margin: 0; padding: 0; }
+.classement li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bordure);
+  list-style: none;
+}
+
+input, select {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: #fff;
+}
+input:focus, select:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: var(--bleu);
+}
+.ligne, .ligne-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.grille label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--gris); }
+
+.bouton {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--bleu);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bouton:hover { filter: brightness(.95); }
+.bouton.secondaire { background: #e4e6eb; color: var(--texte); }
+.bouton.danger { background: #fff; color: var(--rouge); border: 1px solid var(--rouge); }
+.bouton.petit { padding: 4px 10px; font-size: 13px; }
+
+/* ---------- Élèves ---------- */
+.eleve {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1877f2, #42b72a);
+  color: #fff;
+  font-weight: 700;
+}
+.eleve-info { flex: 1; min-width: 0; }
+.eleve-info h3 { margin: 0 0 4px; font-size: 16px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--fond);
+  color: var(--gris);
+  font-size: 13px;
+}
+.badge.fort { background: #e7f3ff; color: var(--bleu); font-weight: 600; }
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.notes label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--gris);
+}
+.notes input { width: 100%; }
+
+/* ---------- Matières ---------- */
+.liste-mat { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--fond);
+}
+
+/* ---------- Bulletins ---------- */
+.bulletin {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #000;
+  padding: 12mm 12mm 10mm;
+  margin: 0 auto 26px;
+  max-width: 800px;
+  color: #000;
+  font-family: var(--police, 'Times New Roman'), serif;
+  font-size: var(--taille, 12px);
+  line-height: 1.25;
+  page-break-after: always;
+  break-after: page;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.bulletin > * { position: relative; z-index: 1; }
+.bulletin > .filigrane {
+  position: absolute !important;
+  z-index: 0 !important;
+  top: 50%;
+  left: 50%;
+  width: 60%;
+  transform: translate(-50%, -50%);
+  opacity: var(--filigrane, 0.08);
+  pointer-events: none;
+}
+
+/* En-tête : ministère | logo | établissement */
+.entete { display: grid; grid-template-columns: 1fr 96px 1fr; gap: 10px; align-items: center; }
+.ministere { font-weight: bold; text-transform: uppercase; font-size: calc(var(--taille) - 1px); }
+.devise { font-style: italic; font-size: calc(var(--taille) - 1px); margin-top: 2px; }
+.centre-entete { text-align: center; }
+.logo-etab { width: 88px; height: 88px; object-fit: contain; }
+.logo-vide { width: 88px; height: 88px; margin: 0 auto; }
+.droite-entete { text-align: right; }
+.droite-entete .ecole { font-weight: bold; text-transform: uppercase; font-size: calc(var(--taille) - 1px); }
+.adresse { font-size: calc(var(--taille) - 1px); margin-top: 2px; }
+
+/* Ligne du titre : infos | cadre | matricule */
+.ligne-titre { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; align-items: center; margin: 12px 0 10px; }
+.info td { border: none !important; padding: 1px 3px !important; font-size: calc(var(--taille) - 1px); white-space: nowrap; color: #000; }
+.info td:first-child { font-weight: normal; }
+.cadre-titre {
+  border: 3px double #000;
+  padding: 6px;
+  text-align: center;
+  font-weight: bold;
+  font-size: var(--taille-titre, 16px);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.nom-eleve { margin: 6px 0 10px; padding-bottom: 3px; border-bottom: 1px solid #000; }
+
+/* Tableau des notes */
+.tableau-notes { width: 100%; border-collapse: collapse; table-layout: fixed; color: #000; }
+.tableau-notes th, .tableau-notes td {
+  border: 1px solid #000;
+  padding: 2px 4px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: calc(var(--taille) - 2px);
+  font-weight: normal;
+  color: #000;
+  background: transparent;
+}
+.tableau-notes th { background: #e6e6e6; font-weight: bold; line-height: 1.15; }
+.tableau-notes td.gauche { text-align: left; }
+.tableau-notes td.def { font-weight: bold; }
+.tableau-notes tbody td { height: 24px; }
+.tableau-notes tfoot td { font-weight: bold; background: #f2f2f2; }
+.c-mat { width: 15%; }
+.c-prof { width: 13%; }
+.c-n { width: 7%; }
+.c-def { width: 8%; }
+.c-coef { width: 6%; }
+.c-moy { width: 8%; }
+.c-rang { width: 6%; }
+.c-app { width: 12%; }
+.c-sig { width: 11%; }
+
+/* Cadres rectangulaires du pied de page */
+.rect { border: 1px solid #000; padding: 4px 8px; margin-top: 8px; font-size: calc(var(--taille) - 1px); }
+.ligne-mention { margin: 3px 0; }
+.blanc { display: inline-block; min-width: 70px; border-bottom: 1px dotted #000; }
+.blanc.court { min-width: 40px; }
+.blanc.large { display: block; min-width: 100%; height: 16px; }
+.pied-moy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pied-moy .rect { margin-top: 8px; }
+.titre-rect { font-weight: bold; text-transform: uppercase; margin-bottom: 3px; }
+
+.signatures { display: flex; justify-content: space-between; margin-top: 14px; font-size: calc(var(--taille) - 1px); }
+.signatures > div { width: 45%; text-align: center; }
+.espace { height: 40px; }
+
+.logo-apercu { height: 60px; max-width: 160px; object-fit: contain; padding: 4px; border: 1px solid var(--bordure); border-radius: 6px; background: #fff; }
+
+/* Saisie des notes par matière */
+.note-matiere {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr) 0.9fr;
+  gap: 6px;
+  align-items: end;
+  padding: 6px 0;
+  border-top: 1px solid var(--bordure);
+}
+.note-matiere label { font-size: 11px; color: var(--gris); display: flex; flex-direction: column; gap: 2px; }
+.note-matiere input { width: 100%; }
+.nm-titre { font-size: 14px; align-self: center; }
+.nm-def { font-size: 12px; text-align: right; color: var(--gris); align-self: center; }
+
+/* ---------- Téléphone : menu en bas de l'écran ---------- */
+@media (max-width: 760px) {
+  .layout { flex-direction: column; padding: 12px 12px 80px; }
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    z-index: 20;
+    display: flex;
+    width: auto;
+    padding: 4px;
+    background: #fff;
+    border-top: 1px solid var(--bordure);
+  }
+  .sidebar a {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 6px 2px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .sidebar a span { width: auto; font-size: 18px; }
+  #recherche { max-width: none; }
+  .brand span:last-child { display: none; }
+}
+
+/* ---------- Impression : seuls les bulletins sortent sur papier ---------- */
+@media print {
+  .topbar, .sidebar, .noprint { display: none !important; }
+  body { background: #fff; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .bulletin { border: 1px solid #000; margin: 0; max-width: none; padding: 14px; }
+  @page { size: A4; margin: 10mm; }
+}
+
+/* ---------- Classes et import ---------- */
+.choix-classe { max-width: 180px; font-weight: 600; }
+.titre-section { font-size: 17px; margin: 8px 0 12px; }
+.ligne-entre { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ligne-entre h3 { margin: 0 0 4px; font-size: 16px; }
+.apercu { border-left: 4px solid var(--bleu); }
+.apercu-liste { margin: 8px 0 0; padding-left: 20px; columns: 2; font-size: 14px; }
+.alerte { color: #b45309; background: #fef3c7; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+.apercu input { min-width: 200px; font-weight: 600; }
+.bouton.danger.arme { background: var(--rouge); color: #fff; }
+.prof-input { width: 100%; margin-top: 4px; padding: 4px 6px; font-size: 12px; }
+
+/* Fiche d'identification de l'élève */
+.fiche-eleve { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 8px; }
+.fiche-eleve label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--gris); }
+.fiche-eleve input, .fiche-eleve select { padding: 5px 8px; font-size: 13px; min-width: 120px; }
+
+/* ---------- Bulletin pleine page A4 ---------- */
+.bulletin {
+  box-sizing: border-box;
+  width: 200mm;
+  min-height: 287mm;
+  max-width: none;
+  margin: 0 auto 24px;
+  padding: 10mm 12mm 8mm;
+  border: 1.5px solid #000;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4.5px #000, 0 2px 12px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+.bulletin > .filigrane { width: 55%; }
+.entete { padding-bottom: 8px; border-bottom: 1.5px solid #000; margin-bottom: 4px; }
+.ministere { letter-spacing: 0.3px; }
+.cadre-titre { font-size: calc(var(--taille-titre, 16px) + 1px); padding: 8px 6px; }
+.nom-eleve { font-size: calc(var(--taille, 12px) + 1px); margin: 10px 0 12px; }
+.tableau-notes tbody td { height: 26px; }
+.signatures { margin-top: 22px; }
+.signatures > div { border-top: none; }
+
+@media print {
+  @page { size: A4; margin: 5mm; }
+  .bulletin {
+    width: 200mm;
+    min-height: 287mm;
+    margin: 0;
+    border: 1.5px solid #000;
+    box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4.5px #000;
+  }
+}
+
+/* ---------- Connexion, accès enseignants et saisie par matière ---------- */
+.colonne { display: flex; flex-direction: column; gap: 10px; }
+.connexion { max-width: 420px; margin: 40px auto; }
+.connexion .colonne input { width: 100%; }
+.liste-aff { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.lien { background: none; border: none; color: var(--rouge); cursor: pointer; font-weight: 700; padding: 0 0 0 4px; }
+.saisie { width: 100%; border-collapse: collapse; }
+.saisie th, .saisie td { padding: 6px 8px; border-bottom: 1px solid var(--bordure); text-align: center; }
+.saisie td.gauche, .saisie th.gauche { text-align: left; }
+.saisie input { width: 90px; padding: 5px 6px; }
+
+/* Suivi des saisies (administrateur) */
+.barre { height: 8px; min-width: 90px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 2px; }
+.barre span { display: block; height: 100%; background: var(--bleu); }
+.statut-termine { color: var(--vert); font-weight: 700; }
+.statut-cours { color: #b45309; font-weight: 700; }
+.statut-aucun { color: var(--rouge); font-weight: 700; }
+.petit { font-size: 12px; }
+.suivi td, .suivi th { font-size: 13px; }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulletins de notes — G5 School</title>
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bulletins">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand"><span class="logo">G5</span> Bulletins</div>
+    <select id="choixClasse" class="choix-classe" title="Classe active"></select>
+    <input id="recherche" type="search" placeholder="Rechercher un élève…" autocomplete="off">
+    <button id="deconnexion" class="bouton petit secondaire" hidden>Déconnexion</button>
+  <div id="statut" class="statut"></div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="nav">
+      <a href="#accueil" data-route="accueil"><span>🏠</span> Accueil</a>
+      <a href="#eleves" data-route="eleves"><span>👥</span> Élèves</a>
+      <a href="#classes" data-route="classes"><span>🏫</span> Classes</a>
+      <a href="#matieres" data-route="matieres"><span>📚</span> Matières</a>
+      <a href="#bulletins" data-route="bulletins"><span>🧾</span> Bulletins</a>
+      <a href="#enseignants" data-route="enseignants"><span>👤</span> Enseignants</a>
+      <a href="#saisie" data-route="saisie"><span>✏️</span> Saisie des notes</a>
+      <a href="#parametres" data-route="parametres"><span>⚙️</span> Paramètres</a>
+    </nav>
+
+    <main id="vue"></main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Enregistre le service worker (hors ligne et installation) ; sans effet si le navigateur ne le permet pas
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
