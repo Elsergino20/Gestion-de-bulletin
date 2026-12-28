@@ -451,3 +451,79 @@ input:focus, select:focus {
 .statut-aucun { color: var(--rouge); font-weight: 700; }
 .petit { font-size: 12px; }
 .suivi td, .suivi th { font-size: 13px; }
+
+/* ---------- Animations au survol et à l'affichage ---------- */
+
+/* Boutons : légère élévation et ombre au survol, léger enfoncement au clic */
+.bouton { transition: transform .15s ease, box-shadow .2s ease, filter .2s ease, background .2s ease, color .2s ease; }
+.bouton:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(30, 58, 95, .25); }
+.bouton:active { transform: translateY(0) scale(.97); }
+.bouton.secondaire:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, .12); }
+.bouton.danger:hover { background: var(--rouge); color: #fff; }
+
+/* Menu : la ligne glisse et l'icône tourne légèrement */
+.sidebar a { transition: background .2s ease, transform .2s ease, color .2s ease; }
+.sidebar a:hover { transform: translateX(4px); }
+.sidebar a span { display: inline-block; transition: transform .25s ease; }
+.sidebar a:hover span { transform: scale(1.2) rotate(-6deg); }
+
+/* Cartes : légère remontée et ombre plus marquée */
+.carte { transition: transform .2s ease, box-shadow .25s ease; }
+.carte:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+
+/* Statistiques */
+.stat { transition: transform .2s ease, box-shadow .2s ease; }
+.stat:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.stat b { transition: color .2s ease; }
+.stat:hover b { color: var(--bleu-fonce); }
+
+/* Éléments de liste */
+.chip { transition: transform .2s ease, background .2s ease; }
+.chip:hover { transform: translateY(-2px); background: #e7f3ff; }
+.badge { transition: transform .2s ease, background .2s ease; }
+.badge:hover { transform: scale(1.05); background: #e7f3ff; }
+.classement li { transition: background .2s ease, padding-left .2s ease; }
+.classement li:hover { background: #f5f8fc; padding-left: 8px; }
+
+/* Élèves : l'avatar tourne légèrement au survol de la fiche */
+.avatar { transition: transform .3s ease; }
+.eleve:hover .avatar { transform: rotate(-8deg) scale(1.08); }
+.note-matiere { transition: background .2s ease, transform .2s ease; }
+.note-matiere:hover { background: #f8fbff; transform: translateX(3px); }
+
+/* Tableaux de saisie */
+.saisie tbody tr { transition: background .2s ease; }
+.saisie tbody tr:hover { background: #f0f6ff; }
+
+/* Champs de saisie : bordure qui s'anime et halo au focus */
+input, select { transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease; }
+input:hover, select:hover { border-color: var(--bleu); }
+input:focus, select:focus { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(24, 119, 242, .15); }
+#recherche { transition: box-shadow .2s ease, background .2s ease; }
+#recherche:focus { background: #fff; box-shadow: 0 0 0 3px rgba(24, 119, 242, .2); }
+
+/* Logo et suppressions */
+.logo { transition: transform .4s ease; }
+.brand:hover .logo { transform: rotate(-10deg) scale(1.08); }
+.lien { transition: transform .2s ease; }
+.lien:hover { transform: scale(1.3); }
+
+/* Apparition en douceur du contenu de chaque page */
+#vue > * { animation: apparaitre .35s ease both; }
+#vue > *:nth-child(2) { animation-delay: .05s; }
+#vue > *:nth-child(3) { animation-delay: .1s; }
+#vue > *:nth-child(4) { animation-delay: .15s; }
+@keyframes apparaitre {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Personnes sensibles aux animations : tout est désactivé */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Impression : aucune animation sur le papier */
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; transform: none !important; }
+}

@@ -642,6 +642,52 @@ async function chargerStructureFb() {
   return { comptes, classes };
 }
 
+/* ================= Suppressions propagées vers Firebase ================= */
+
+async function supprimerEleveFb(classeId, eleveId) {
+  const { fs } = await chargerFirebase();
+  const notes = await fs.getDocs(fs.collection(fbDb, "classes", classeId, "eleves", eleveId, "notes"));
+  for (const d of notes.docs) await fs.deleteDoc(d.ref);
+  await fs.deleteDoc(fs.doc(fbDb, "classes", classeId, "eleves", eleveId));
+}
+
+async function supprimerMatiereFb(classeId, matiereId) {
+  const { fs } = await chargerFirebase();
+  const eleves = await fs.getDocs(fs.collection(fbDb, "classes", classeId, "eleves"));
+  for (const e of eleves.docs) {
+    const notes = await fs.getDocs(fs.collection(fbDb, "classes", classeId, "eleves", e.id, "notes"));
+    for (const d of notes.docs) if (d.id === matiereId) await fs.deleteDoc(d.ref);
+  }
+  await fs.deleteDoc(fs.doc(fbDb, "classes", classeId, "matieres", matiereId));
+}
+
+async function supprimerClasseFb(classeId) {
+  const { fs } = await chargerFirebase();
+  const eleves = await fs.getDocs(fs.collection(fbDb, "classes", classeId, "eleves"));
+  for (const e of eleves.docs) await supprimerEleveFb(classeId, e.id);
+  const matieres = await fs.getDocs(fs.collection(fbDb, "classes", classeId, "matieres"));
+  for (const m of matieres.docs) await fs.deleteDoc(m.ref);
+  await fs.deleteDoc(fs.doc(fbDb, "classes", classeId));
+}
+
+// Supprime la fiche de l'enseignant (il ne pourra plus se connecter) et le retire de ses matières
+async function supprimerEnseignantFb(identifiant) {
+  const { fs } = await chargerFirebase();
+  await fs.deleteDoc(fs.doc(fbDb, "enseignants", identifiant));
+  const classes = await fs.getDocs(fs.collection(fbDb, "classes"));
+  for (const c of classes.docs) {
+    const matieres = await fs.getDocs(fs.collection(fbDb, "classes", c.id, "matieres"));
+    for (const m of matieres.docs) {
+      if (m.data().enseignant === identifiant) await fs.updateDoc(m.ref, { enseignant: "" });
+    }
+  }
+}
+
+async function retirerEnseignantMatiereFb(classeId, matiereId) {
+  const { fs } = await chargerFirebase();
+  await fs.updateDoc(fs.doc(fbDb, "classes", classeId, "matieres", matiereId), { enseignant: "" });
+}
+
 /* ================= Comptes, connexion et accès par matière ================= */
 
 let session = null;        // { role: 'admin' } ou { role: 'enseignant', id }
@@ -1455,6 +1501,7 @@ const actions = {
   },
 
   supprimerClasse({ id }) {
+    supprimerClasseFb(id).catch(err => flash('Suppression non synchronisée : ' + (err.code || err.message)));
     const c = etat.classes.find(x => x.id === id);
     if (!c) return;
     etat.classes = etat.classes.filter(x => x.id !== id);
@@ -1467,6 +1514,8 @@ const actions = {
   annulerImport() { apercu = null; rendre(); },
 
   supprimerEleve({ id }) {
+    const cc = cl();
+    if (cc) supprimerEleveFb(cc.id, id).catch(err => flash('Suppression non synchronisée : ' + (err.code || err.message)));
     const c = cl();
     if (!c) return;
     c.eleves = c.eleves.filter(e => e.id !== id);
@@ -1474,6 +1523,8 @@ const actions = {
   },
 
   supprimerMatiere({ id }) {
+    const cc = cl();
+    if (cc) supprimerMatiereFb(cc.id, id).catch(err => flash('Suppression non synchronisée : ' + (err.code || err.message)));
     const c = cl();
     if (!c) return;
     c.matieres = c.matieres.filter(m => m.id !== id);
@@ -1498,11 +1549,19 @@ const actions = {
   },
 
   supprimerCompte({ id }) {
+    const cp = etat.comptes.find(x => x.id === id);
+    if (cp) supprimerEnseignantFb(cp.identifiant).catch(err => flash('Suppression non synchronisée : ' + (err.code || err.message)));
     etat.comptes = etat.comptes.filter(x => x.id !== id);
     sauver(); rendre();
   },
 
   retirerAffectation({ id, classe, matiere }) {
+    const mat = etat.classes.find(x => x.id === classe)?.matieres.find(x => x.id === matiere);
+    if (mat && mat.profId === id) {
+      mat.profId = '';
+      mat.prof = '';
+      retirerEnseignantMatiereFb(classe, matiere).catch(err => flash('Suppression non synchronisée : ' + (err.code || err.message)));
+    }
     const compte = etat.comptes.find(x => x.id === id);
     if (!compte) return;
     compte.affectations = compte.affectations.filter(a => !(a.classeId === classe && a.matiereId === matiere));
