@@ -770,3 +770,66 @@ html.plat-windows .carte, html.plat-windows .stat { -webkit-backdrop-filter: non
 @media (max-width: 760px) {
   .carte, .stat, .chip { background: rgba(255, 255, 255, .78); }
 }
+
+/* ================= Ordinateur : style simple et fluide ================= */
+@media (min-width: 761px) {
+
+  /* Fond uni, sans effet de flou ni de transparence */
+  body { background: #f0f2f5; }
+  body::before { display: none; }
+
+  /* Surfaces blanches nettes */
+  .topbar, .sidebar, .carte, .stat, .chip {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid #dadde1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    border-radius: 12px;
+  }
+  .topbar { border-radius: 0; }
+  .logo { background: #1877f2; box-shadow: none; }
+
+  /* Boutons unis, avec un changement de couleur doux au survol */
+  .bouton {
+    background: #1877f2;
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+    text-shadow: none;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .bouton:hover { background: #1366d6; transform: none; box-shadow: none; }
+  .bouton:active { transform: scale(.98); }
+  .bouton.secondaire { background: #e4e6eb; color: #1c1e21; border: none; box-shadow: none; }
+  .bouton.secondaire:hover { background: #d8dadf; }
+  .bouton.danger { background: #ffffff; color: #e41e3f; border: 1px solid #e41e3f; }
+  .bouton.danger:hover { background: #e41e3f; color: #ffffff; }
+
+  /* Champs simples */
+  input, select { background: #ffffff; border: 1px solid #c4c9d4; border-radius: 8px; box-shadow: none; }
+  input:hover, select:hover { border-color: #1877f2; }
+  input:focus, select:focus { transform: none; box-shadow: 0 0 0 2px rgba(24, 119, 242, .25); }
+  #recherche { background: #f0f2f5; border-radius: 20px; }
+
+  /* Menu : changement de fond simple au survol */
+  .sidebar a { transition: background .15s ease, color .15s ease; }
+  .sidebar a:hover { transform: none; background: #f0f2f5; }
+  .sidebar a span { transition: none; }
+  .sidebar a:hover span { transform: none; }
+  .sidebar a.actif { background: #e7f3ff; color: #1877f2; box-shadow: none; }
+
+  /* Les cartes ne se soulèvent plus au survol */
+  .carte, .stat { transition: none; }
+  .carte:hover, .stat:hover { transform: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+  .stat:hover b { color: #1877f2; }
+  .classement li:hover { background: #f5f8fc; padding-left: 0; }
+  .saisie tbody tr:hover { background: #f5f8fc; }
+  .note-matiere:hover { transform: none; background: transparent; }
+  .avatar, .eleve:hover .avatar { transform: none; transition: none; }
+  .brand:hover .logo { transform: none; }
+
+  /* Apparition douce des pages (seule animation conservée, peu coûteuse) */
+  #vue > * { animation: apparaitre .25s ease both; }
+  #vue > *:nth-child(n+2) { animation-delay: 0s; }
+}

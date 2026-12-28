@@ -1,6 +1,6 @@
 // Service worker : met l'application en cache pour qu'elle s'ouvre et fonctionne hors ligne.
 // Pour publier une mise à jour importante, changez le numéro de VERSION (par exemple v2).
-const VERSION = 'bulletins-v8';
+const VERSION = 'bulletins-v9';
 const FICHIERS = [
   './',
   './index.html',
