@@ -462,6 +462,59 @@ function panelAttenteMatiere(c) {
     </div>`;
 }
 
+/* ================= Lecture Firebase (étape 9 : lecture seule des classes) ================= */
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBetTUHIiUezGNhXywRKdlvCn_duU3-ORw",
+  authDomain: "bulletin-de-notes-gestion.firebaseapp.com",
+  projectId: "bulletin-de-notes-gestion",
+  storageBucket: "bulletin-de-notes-gestion.firebasestorage.app",
+  messagingSenderId: "516784925636",
+  appId: "1:516784925636:web:f3928d23a4e17d613cd291"
+};
+const DOMAINE_TECH = "@bulletins-g5.com";
+
+let fbModules = null;     // modules Firebase chargés à la demande
+let fbDb = null;
+let fbAuth = null;
+let diagnosticFb = null;  // résultat du test de lecture affiché sur l'accueil
+
+async function chargerFirebase() {
+  if (fbModules) return fbModules;
+  const appMod = await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js");
+  const authMod = await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js");
+  const fsMod = await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js");
+  const instance = appMod.initializeApp(FIREBASE_CONFIG);
+  fbAuth = authMod.getAuth(instance);
+  fbDb = fsMod.getFirestore(instance);
+  fbModules = { auth: authMod, fs: fsMod };
+  return fbModules;
+}
+
+// Ouvre la session Firebase de l'administrateur puis lit la liste des classes
+async function diagnosticLecture(identifiant, mdp) {
+  try {
+    const { auth, fs } = await chargerFirebase();
+    await auth.signInWithEmailAndPassword(fbAuth, identifiant.trim().toLowerCase() + DOMAINE_TECH, mdp);
+    const snap = await fs.getDocs(fs.collection(fbDb, "classes"));
+    return { ok: true, classes: snap.docs.map(d => d.id) };
+  } catch (err) {
+    return { ok: false, erreur: err.code || err.message };
+  }
+}
+
+function blocFirebase() {
+  if (!diagnosticFb) return "";
+  if (diagnosticFb.attente) return '<div class="carte">Lecture de la base Firebase en cours…</div>';
+  if (!diagnosticFb.ok) {
+    return `<div class="carte"><h2>Base Firebase</h2>
+      <p class="alerte">Lecture impossible : ${esc(diagnosticFb.erreur)}</p></div>`;
+  }
+  const liste = diagnosticFb.classes.length ? ` (${diagnosticFb.classes.map(esc).join(", ")})` : "";
+  return `<div class="carte"><h2>Base Firebase</h2>
+    <p>Connexion réussie. Classes lues dans la base : <b>${diagnosticFb.classes.length}</b>${liste}</p></div>`;
+}
+
 /* ================= Comptes, connexion et accès par matière ================= */
 
 let session = null;        // { role: 'admin' } ou { role: 'enseignant', id }
@@ -645,6 +698,7 @@ const vues = {
         </div>`;
     }
     return `
+      ${blocFirebase()}
       <div class="carte">
         <h2>${esc(etat.ecole)}</h2>
         <p class="gris">${esc(etat.trim)} trimestre · Année ${esc(etat.annee)} · ${etat.classes.length} / ${MAX_CLASSES} classes</p>
@@ -1379,6 +1433,11 @@ const formulaires = {
     const ok = await connecter(fd.get('identifiant'), fd.get('mdp'));
     erreurConnexion = ok ? '' : 'Identifiant ou mot de passe incorrect.';
     if (ok) { accesSaisie = null; location.hash = ''; }
+    if (ok && session?.role === 'admin') {
+      diagnosticFb = { attente: true };
+      rendre();
+      diagnosticFb = await diagnosticLecture(fd.get('identifiant'), fd.get('mdp'));
+    }
     rendre();
   },
 
