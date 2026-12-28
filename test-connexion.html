@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test de connexion Firebase</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; color: #1c1e21; }
+    h2 { color: #1e3a5f; }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; font-size: 16px; }
+    button { background: #1e3a5f; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button.secondaire { background: #e4e6eb; color: #1c1e21; }
+    #msg { margin-top: 16px; font-weight: 600; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <h2>Test de connexion Firebase</h2>
+  <p>Page de test uniquement. Elle ne touche pas aux données de l'application.</p>
+
+  <input id="champId" placeholder="Identifiant (ex. 026619)" autocomplete="username">
+  <input id="champMdp" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+
+  <button id="btnCreer">Créer le compte administrateur (1re fois)</button>
+  <button id="btnConnecter">Se connecter</button>
+  <button id="btnDeco" class="secondaire">Se déconnecter</button>
+
+  <div id="msg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBetTUHIiUezGNhXywRKdlvCn_duU3-ORw",
+      authDomain: "bulletin-de-notes-gestion.firebaseapp.com",
+      projectId: "bulletin-de-notes-gestion",
+      storageBucket: "bulletin-de-notes-gestion.firebasestorage.app",
+      messagingSenderId: "516784925636",
+      appId: "1:516784925636:web:f3928d23a4e17d613cd291"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Chaque identifiant devient une adresse technique interne
+    const DOMAINE = "@bulletins-g5.com";
+    const adresse = identifiant => identifiant.trim().toLowerCase() + DOMAINE;
+
+    const champId = document.getElementById("champId");
+    const champMdp = document.getElementById("champMdp");
+    const msg = document.getElementById("msg");
+
+    const afficher = (texte, ok = true) => {
+      msg.textContent = texte;
+      msg.style.color = ok ? "#15803d" : "#e41e3f";
+    };
+
+    document.getElementById("btnCreer").addEventListener("click", async () => {
+      try {
+        await createUserWithEmailAndPassword(auth, adresse(champId.value), champMdp.value);
+        afficher("Compte créé. Vous êtes connecté.");
+      } catch (err) {
+        afficher("Erreur : " + err.code, false);
+      }
+    });
+
+    document.getElementById("btnConnecter").addEventListener("click", async () => {
+      try {
+        await signInWithEmailAndPassword(auth, adresse(champId.value), champMdp.value);
+        afficher("Connexion réussie.");
+      } catch (err) {
+        afficher("Erreur : " + err.code, false);
+      }
+    });
+
+    document.getElementById("btnDeco").addEventListener("click", () => {
+      signOut(auth);
+      afficher("Déconnecté.");
+    });
+
+    onAuthStateChanged(auth, utilisateur => {
+      if (utilisateur) afficher("Connecté en tant que : " + utilisateur.email);
+    });
+  </script>
+</body>
+</html>
