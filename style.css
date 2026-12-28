@@ -748,3 +748,25 @@ html.plat-android .carte { border-radius: 16px; }
 @media (hover: none) {
   .carte:hover, .stat:hover, .chip:hover, .badge:hover, .bouton:hover, .sidebar a:hover { transform: none; }
 }
+
+/* ================= Allègement : fluidité sur ordinateur ================= */
+
+/* Le fond ne bouge plus : il ne se redessine pas en permanence */
+body::before { animation: none; }
+
+/* Seules la barre du haut et le menu gardent le flou ; les cartes deviennent translucides */
+.carte, .stat, .chip {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, .72);
+}
+.topbar, .sidebar {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+html.plat-windows .carte, html.plat-windows .stat { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Sur téléphone, les cartes restent un peu plus lumineuses mais sans flou */
+@media (max-width: 760px) {
+  .carte, .stat, .chip { background: rgba(255, 255, 255, .78); }
+}
