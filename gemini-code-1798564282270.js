@@ -1,0 +1,1 @@
+const VERSION = 'bulletins-v14';
