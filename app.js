@@ -11,6 +11,21 @@ const vue = $('#vue');
 let filtre = '';
 let apercu = null; // import en attente de confirmation (non enregistré)
 
+// Thèmes de couleurs : choix propre à chaque appareil
+const THEMES = {
+  bleu: '#1877f2', vert: '#16a34a', violet: '#7c3aed',
+  orange: '#ea580c', bordeaux: '#9f1239', sombre: '#1e293b',
+};
+function themeCourant() {
+  try { return localStorage.getItem('bulletin-theme') || 'bleu'; } catch { return 'bleu'; }
+}
+function appliquerTheme(nom) {
+  Object.keys(THEMES).forEach(t => document.documentElement.classList.remove('theme-' + t));
+  if (nom && nom !== 'bleu') document.documentElement.classList.add('theme-' + nom);
+  try { localStorage.setItem('bulletin-theme', nom || 'bleu'); } catch { /* ignoré */ }
+}
+appliquerTheme(themeCourant());
+
 // Détecte l'appareil pour adapter le style (iPhone, Mac, Windows, Android)
 function detecterPlateforme() {
   const ua = navigator.userAgent || '';
@@ -1017,6 +1032,15 @@ const vues = {
         </form>
       </div>
       <div class="carte">
+        <h2>Thème du site</h2>
+        <p class="gris">Choisissez les couleurs de l'affichage. Ce choix est propre à cet appareil.</p>
+        <div class="pastilles">
+          ${Object.keys(THEMES).map(t => `<button class="pastille ${t === themeCourant() ? 'choisie' : ''}"
+            data-action="choisirTheme" data-theme="${t}" style="background:${THEMES[t]}"
+            aria-label="Thème ${t}" title="${t}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="carte">
         <h2>Logo de l'établissement</h2>
         <div class="ligne-actions">
           ${etat.logo ? `<img src="${etat.logo}" class="logo-apercu" alt="Logo">` : '<span class="gris">Aucun logo téléversé.</span>'}
@@ -1635,6 +1659,11 @@ const actions = {
     } catch (err) {
       alert("Synchronisation impossible : " + (err.code || err.message));
     }
+  },
+
+  choisirTheme({ theme }) {
+    appliquerTheme(theme);
+    rendre();
   },
 
   supprimerLogo() {
