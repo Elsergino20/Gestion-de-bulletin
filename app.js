@@ -38,6 +38,7 @@ function normaliser(d) {
   const e = { ...nouvelEtat(), ...(d || {}) };
   e.mise = { ...MISE_PAR_DEFAUT, ...(e.mise || {}) };
   e.logo = e.logo || null;
+  if (!e.ecole || e.ecole === 'Bulletin de notes') e.ecole = 'G5 School';
   e.admin = e.admin || null;
   e.comptes = Array.isArray(e.comptes) ? e.comptes : [];
   if (d && !Array.isArray(d.classes)) {
@@ -697,6 +698,20 @@ async function supprimerEnseignantFb(identifiant) {
 async function retirerEnseignantMatiereFb(classeId, matiereId) {
   const { fs } = await chargerFirebase();
   await fs.updateDoc(fs.doc(fbDb, "classes", classeId, "matieres", matiereId), { enseignant: "" });
+}
+
+/* ================= Vidage de la base partagée (administrateur) ================= */
+
+async function viderFirebase() {
+  const { fs, auth } = await chargerFirebase();
+  if (!fbAuth.currentUser) {
+    throw new Error("session Firebase absente : reconnectez-vous en administrateur");
+  }
+  const classes = await fs.getDocs(fs.collection(fbDb, "classes"));
+  for (const c of classes.docs) await supprimerClasseFb(c.id);
+  const enseignants = await fs.getDocs(fs.collection(fbDb, "enseignants"));
+  for (const e of enseignants.docs) await fs.deleteDoc(e.ref);
+  await auth.signOut(fbAuth);
 }
 
 /* ================= Comptes, connexion et accès par matière ================= */
@@ -1629,7 +1644,12 @@ const actions = {
 
   exporter() { exporterJson(); },
 
-  reinitialiser() {
+  async reinitialiser() {
+    try {
+      await viderFirebase();
+    } catch (err) {
+      return alert("Suppression dans la base impossible : " + (err.code || err.message));
+    }
     try {
       Object.keys(localStorage).filter(k => k.startsWith('g5school')).forEach(k => localStorage.removeItem(k));
     } catch { /* ignoré */ }
